@@ -17,6 +17,9 @@ public class CategoriaController {
 
     private CategoriaService categoriaService;
 
+    public CategoriaController(CategoriaService categoriaService) {
+        this.categoriaService = categoriaService;
+    }
 
     @PostMapping
     public ResponseEntity<ResponseCategoriaDTO> cadastrar(@PathVariable Long usuarioId, @Valid @RequestBody RequestCategoriaDTO req) {

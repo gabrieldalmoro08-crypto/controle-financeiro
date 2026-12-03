@@ -28,12 +28,7 @@ public class CategoriaService {
 
     public ResponseCategoriaDTO cadastrar(Long usuarioId, RequestCategoriaDTO req){
 
-        Usuario usuario = usuarioRepository.findById(usuarioId)
-                .orElseThrow(() -> new RecursoNaoEncontradoException("Usuário", usuarioId));
-
-        if(usuario.getStatus() != StatusUsuario.ATIVO){
-            throw new RegraDeNegocioException("Só um usuário ativo pode criar categorias");
-        }
+        Usuario usuario = buscarUsuarioAtivo(usuarioId, "Só um usuário ativo pode criar categorias");
 
         String desc = req.descricao().trim();
 
@@ -54,23 +49,13 @@ public class CategoriaService {
 
     public ResponseCategoriaDTO atualizar(Long usuarioId, Long categoriaId, RequestAtualizarCategoriaDTO req){
 
-        Usuario usuario = usuarioRepository.findById(usuarioId)
-                .orElseThrow(() -> new RecursoNaoEncontradoException("Usuário", usuarioId));
+        buscarUsuarioAtivo(usuarioId, "Só um usuário ativo pode atualizar categorias");
 
-        if(usuario.getStatus() != StatusUsuario.ATIVO){
-            throw new RegraDeNegocioException("Só um usuário ativo pode criar categorias");
-        }
-
-        Categoria categoria = categoriaRepository.findById(categoriaId)
-                .orElseThrow(() -> new RecursoNaoEncontradoException("Categoria", categoriaId));
-
-        if (!categoria.getUsuario().getId().equals(usuarioId)) {
-            throw new RegraDeNegocioException("Esta categoria não pertence ao usuário informado");
-        }
+        Categoria categoria = buscarCategoriaDoUsuario(usuarioId, categoriaId);
 
         String desc = req.descricao().trim();
 
-        if(categoriaRepository.existsByDescricaoIgnoreCaseAndUsuarioIdAndIdNot(desc, usuarioId, req.id())){
+        if(categoriaRepository.existsByDescricaoIgnoreCaseAndUsuarioIdAndIdNot(desc, usuarioId, categoriaId)){
             throw new RegraDeNegocioException("Você já possui uma categoria com a descrição: " + desc);
         }
 
@@ -81,20 +66,28 @@ public class CategoriaService {
         return paraResponse(salva);
     }
 
-    public void inativar(Long idUsuario, Long idCategoria){
+    public void inativar(Long usuarioId, Long categoriaId){
 
-        Categoria cat = categoriaRepository.findById(idCategoria)
-                .orElseThrow(() -> new RecursoNaoEncontradoException("Categoria", idCategoria));
+        Categoria cat = buscarCategoriaDoUsuario(usuarioId, categoriaId);
 
-        if(!cat.getUsuario().getId().equals(idUsuario)){
-            throw new RegraDeNegocioException("Esta categoria não pertence ao usuário informado");
-        }
-
-        if(cat.getStatus() != StatusCategoria.ATIVA ){
+        if(cat.getStatus() != StatusCategoria.ATIVA){
             throw new RegraDeNegocioException("Só é possível inativar uma categoria ativa");
         }
 
         cat.setStatus(StatusCategoria.INATIVA);
+
+        categoriaRepository.save(cat);
+    }
+
+    public void reativar(Long usuarioId, Long categoriaId){
+
+        Categoria cat = buscarCategoriaDoUsuario(usuarioId, categoriaId);
+
+        if(cat.getStatus() != StatusCategoria.INATIVA){
+            throw new RegraDeNegocioException("Só é possível reativar uma categoria inativa");
+        }
+
+        cat.setStatus(StatusCategoria.ATIVA);
 
         categoriaRepository.save(cat);
     }
@@ -104,33 +97,32 @@ public class CategoriaService {
         usuarioRepository.findById(usuarioId)
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Usuário", usuarioId));
 
-        return categoriaRepository.findByUsuarioId(usuarioId).stream().map(this :: paraResponse).toList();
+        return categoriaRepository.findByUsuarioId(usuarioId).stream().map(this::paraResponse).toList();
     }
 
-    public ResponseCategoriaDTO buscarPorId(Long usuarioId, Long idCategoria){
+    public ResponseCategoriaDTO buscarPorId(Long usuarioId, Long categoriaId){
 
-        Categoria cat = categoriaRepository.findById(idCategoria)
-                .orElseThrow(() -> new RecursoNaoEncontradoException("Categoria", idCategoria));
-
-        if(!cat.getUsuario().getId().equals(usuarioId)){
-            throw new RegraDeNegocioException("Esta categoria não pertence ao usuário informado");
-        }
+        Categoria cat = buscarCategoriaDoUsuario(usuarioId, categoriaId);
 
         return paraResponse(cat);
     }
 
-    public void reativar(Long idUsuario, Long idCategoria){
+    private Usuario buscarUsuarioAtivo(Long usuarioId, String mensagemSeInativo){
 
-        Categoria cat = categoriaRepository.findById(idCategoria)
-                .orElseThrow(() -> new RecursoNaoEncontradoException("Categoria", idCategoria));
+        Usuario usuario = usuarioRepository.findById(usuarioId)
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Usuário", usuarioId));
 
-        if(!cat.getUsuario().getId().equals(idUsuario)){
-            throw new RegraDeNegocioException("Essa categoria não pertence ao usuário informado");
+        if(usuario.getStatus() != StatusUsuario.ATIVO){
+            throw new RegraDeNegocioException(mensagemSeInativo);
         }
 
-        cat.setStatus(StatusCategoria.ATIVA);
+        return usuario;
+    }
 
-        categoriaRepository.save(cat);
+    private Categoria buscarCategoriaDoUsuario(Long usuarioId, Long categoriaId){
+
+        return categoriaRepository.findByIdAndUsuarioId(categoriaId, usuarioId)
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Categoria", categoriaId));
     }
 
     private ResponseCategoriaDTO paraResponse(Categoria categoria){
