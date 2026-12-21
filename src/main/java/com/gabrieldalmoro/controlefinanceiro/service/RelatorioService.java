@@ -1,6 +1,8 @@
 package com.gabrieldalmoro.controlefinanceiro.service;
 
+import com.gabrieldalmoro.controlefinanceiro.dto.response.ResponseRelatorioCompletoDTO;
 import com.gabrieldalmoro.controlefinanceiro.dto.response.ResponseConsumoMetaDTO;
+import com.gabrieldalmoro.controlefinanceiro.dto.response.ResponseTotalCategoriaDTO;
 import com.gabrieldalmoro.controlefinanceiro.dto.response.ResponseResumoPeriodoDTO;
 import com.gabrieldalmoro.controlefinanceiro.exception.RecursoNaoEncontradoException;
 import com.gabrieldalmoro.controlefinanceiro.exception.RegraDeNegocioException;
@@ -18,6 +20,7 @@ import org.springframework.stereotype.Service;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
+import java.util.List;
 
 @Service
 public class RelatorioService {
@@ -61,6 +64,21 @@ public class RelatorioService {
 
 
         return new ResponseResumoPeriodoDTO(inicio, fim, receita, despesa, saldo);
+    }
+
+    public ResponseRelatorioCompletoDTO resumoPorTipo(Long usuarioId, TipoCategoria tipo, LocalDate inicio, LocalDate fim){
+
+        buscarUsuarioAtivo(usuarioId);
+
+        if(fim.isBefore(inicio)){
+            throw new RegraDeNegocioException("A data final não pode ser anterior à data inicial");
+        }
+
+        List<ResponseTotalCategoriaDTO> lista = transacaoRepository.totalPorCategoria(usuarioId, StatusTransacao.ATIVA, tipo, inicio, fim);
+
+        BigDecimal total = transacaoRepository.resumoPeriodo(usuarioId, StatusTransacao.ATIVA, tipo, inicio, fim);
+
+        return new ResponseRelatorioCompletoDTO(lista, total);
     }
 
 

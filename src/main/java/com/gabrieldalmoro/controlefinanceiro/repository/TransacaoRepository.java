@@ -1,5 +1,6 @@
 package com.gabrieldalmoro.controlefinanceiro.repository;
 
+import com.gabrieldalmoro.controlefinanceiro.dto.response.ResponseTotalCategoriaDTO;
 import com.gabrieldalmoro.controlefinanceiro.model.Transacao;
 import com.gabrieldalmoro.controlefinanceiro.model.enums.StatusTransacao;
 import com.gabrieldalmoro.controlefinanceiro.model.enums.TipoCategoria;
@@ -46,4 +47,22 @@ public interface TransacaoRepository extends JpaRepository<Transacao, Long> {
                                 @Param("tipo") TipoCategoria tipo,
                                 @Param("inicio") LocalDate inicio,
                                 @Param("fim") LocalDate fim);
+
+    @Query("""
+    SELECT new com.gabrieldalmoro.controlefinanceiro.dto.response.ResponseTotalCategoriaDTO(
+             c.id, c.descricao, SUM(t.valor))
+    FROM Transacao t JOIN t.categoria c
+    WHERE t.usuario.id = :usuarioId
+      AND t.status = :status
+      AND c.tipo = :tipo
+      AND t.data >= :inicio
+      AND t.data <= :fim
+    GROUP BY c.id, c.descricao
+    ORDER BY SUM(t.valor) DESC
+    """)
+    List<ResponseTotalCategoriaDTO> totalPorCategoria(@Param("usuarioId") Long usuarioId,
+                                                      @Param("status") StatusTransacao status,
+                                                      @Param("tipo") TipoCategoria tipo,
+                                                      @Param("inicio") LocalDate inicio,
+                                                      @Param("fim") LocalDate fim);
 }
