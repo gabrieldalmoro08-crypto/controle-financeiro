@@ -15,7 +15,7 @@ public record RequestMetaDTO(
         @Size(max = 100, message = "A descrição deve ter no máximo 100 caracteres")
         String descricao,
 
-        @NotBlank(message = "O período da meta é obrigatório")
+        @NotNull(message = "O período da meta é obrigatório")
         PeriodoMeta periodo,
 
         @NotNull(message = "O valor limite da meta é obrigatório")
