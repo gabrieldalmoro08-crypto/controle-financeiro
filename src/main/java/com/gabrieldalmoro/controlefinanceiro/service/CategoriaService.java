@@ -68,6 +68,8 @@ public class CategoriaService {
 
     public void inativar(Long usuarioId, Long categoriaId){
 
+        buscarUsuarioAtivo(usuarioId, "Só um usuário ativo pode inativar categorias");
+
         Categoria cat = buscarCategoriaDoUsuario(usuarioId, categoriaId);
 
         if(cat.getStatus() != StatusCategoria.ATIVA){
@@ -80,6 +82,8 @@ public class CategoriaService {
     }
 
     public void reativar(Long usuarioId, Long categoriaId){
+
+        buscarUsuarioAtivo(usuarioId, "Só um usuário ativo pode reativar categorias");
 
         Categoria cat = buscarCategoriaDoUsuario(usuarioId, categoriaId);
 
