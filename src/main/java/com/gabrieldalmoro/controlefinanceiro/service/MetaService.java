@@ -106,7 +106,7 @@
 
             LocalDate inicio = req.dataInicio().withDayOfMonth(1);
 
-            if(inicio.equals(meta.getDataInicio()) || inicio.isBefore(LocalDate.now().withDayOfMonth(1))){
+            if(!inicio.equals(meta.getDataInicio()) && inicio.isBefore(LocalDate.now().withDayOfMonth(1))){
                 throw new RegraDeNegocioException("A data de início não pode ser de um mês anterior ao atual");
             }
 
