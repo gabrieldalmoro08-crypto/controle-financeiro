@@ -22,5 +22,5 @@ public record RequestTransacaoDTO(
         LocalDate data,
 
         @NotNull(message = "O id da categoria é obrigatório")
-        Long categoria_id
+        Long categoriaId
 ){}

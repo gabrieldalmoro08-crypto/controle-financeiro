@@ -34,8 +34,8 @@ public class TransacaoService {
 
         Usuario us = buscarUsuarioAtivo(usuarioId);
 
-        Categoria cat = categoriaRepository.findByIdAndUsuarioId(req.categoria_id(), usuarioId)
-                .orElseThrow(() -> new RecursoNaoEncontradoException("Categoria", req.categoria_id()));
+        Categoria cat = categoriaRepository.findByIdAndUsuarioId(req.categoriaId(), usuarioId)
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Categoria", req.categoriaId()));
 
         if (cat.getStatus() != StatusCategoria.ATIVA){
             throw new RegraDeNegocioException("A categoria não está ativa");
@@ -65,9 +65,9 @@ public class TransacaoService {
             throw new RegraDeNegocioException("Só é possível editar uma transação ativa");
         }
 
-        if (!t.getCategoria().getId().equals(req.categoria_id())){
-            Categoria nova = categoriaRepository.findByIdAndUsuarioId(req.categoria_id(), usuarioId)
-                    .orElseThrow(() -> new RecursoNaoEncontradoException("Categoria", req.categoria_id()));
+        if (!t.getCategoria().getId().equals(req.categoriaId())){
+            Categoria nova = categoriaRepository.findByIdAndUsuarioId(req.categoriaId(), usuarioId)
+                    .orElseThrow(() -> new RecursoNaoEncontradoException("Categoria", req.categoriaId()));
 
             if (nova.getStatus() != StatusCategoria.ATIVA){
                 throw new RegraDeNegocioException("A categoria não está ativa");
