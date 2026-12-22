@@ -34,7 +34,7 @@ public class RelatorioController {
         return ResponseEntity.ok(resp);
     }
 
-    @GetMapping("/por-Categoria")
+    @GetMapping("/por-categoria")
     public ResponseEntity<ResponseRelatorioCompletoDTO> resumoPorTipo(@PathVariable Long usuarioId, @RequestParam TipoCategoria tipo, @RequestParam LocalDate inicio, @RequestParam LocalDate fim){
         ResponseRelatorioCompletoDTO resp = relatorioService.resumoPorTipo(usuarioId, tipo, inicio, fim);
 
